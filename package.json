@@ -1,7 +1,7 @@
 {
   "name": "toons-et-bulles",
   "productName": "Toons & Bulles",
-  "version": "1.7.1",
+  "version": "1.8.0",
   "description": "Dessins animés, BD et livres jeunesse pour toute la famille : catalogue, collection, listes, sagas, profils enfants, bandes-annonces, musique et quiz.",
   "author": {
     "name": "Didier Beltran"
@@ -16,6 +16,8 @@
   },
   "scripts": {
     "start": "electron .",
+    "test": "electron . --banc-essai --no-sandbox",
+    "figer": "electron . --banc-essai --figer --no-sandbox",
     "dist": "electron-builder --publish never",
     "dist:win": "electron-builder --win --publish never",
     "dist:mac": "electron-builder --mac --publish never",
