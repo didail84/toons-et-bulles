@@ -2,7 +2,7 @@
 
 Toons & Bulles rassemble les dessins animés (Disney, Pixar, Warner, Cartoon, séries du Club Dorothée et de Récré A2…), les BD et les livres jeunesse : une fiche par titre avec affiche ou couverture, résumé en français et liens pour regarder gratuitement sur des sites légaux, et ta collection familiale (profils des enfants, vus / à voir, listes, sagas, prêts, scan des ISBN).
 
-- **Gratuit et open source** (licence MIT), sans publicité ni compte à créer.
+- **Gratuit**, sans publicité ni compte à créer.
 - **Hors ligne** pour le catalogue et ta collection ; Internet sert seulement pour les affiches, résumés et liens.
 - **Tes données restent sur ton ordinateur.**
 - **Chercher un livre** dans Google Livres et l'ajouter à ta base avec sa couverture.
@@ -67,7 +67,7 @@ Electron est figé en version 43 : c'est la dernière qui fonctionne encore sur 
 
 ## Licence
 
-Code sous licence MIT — voir [LICENSE](LICENSE). Données du catalogue et bibliothèques tierces : voir [NOTICE.md](NOTICE.md).
+© DIDIER BELTRAN — Toute reproduction et modification du logiciel est interdite. Tous droits réservés — voir [LICENSE](LICENSE). Données du catalogue et bibliothèques tierces : voir [NOTICE.md](NOTICE.md).
 
 ## Contrôle qualité
 
