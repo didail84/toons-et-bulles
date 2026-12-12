@@ -471,6 +471,14 @@ function load() {
     return null;
   } catch (e) { storageOk = false; return null; }
 }
+function backupData() {
+  const {over, deleted} = computeOver();
+  const data = {app: 'Toons & Bulles', v: 2, date: today(), over, deleted, lists: S.lists, kids: S.kids, games: S.games || {}, images: IMAGES};
+  if (!IS_WEB) { data.posters = POSTERS; data.free = FREE; }
+  if (!IS_WEB && S.tmdbKey) data.tmdbKey = S.tmdbKey;
+  if (!IS_WEB && CLAUDE_KEY) data.claudeKey = CLAUDE_KEY;
+  return data;
+}
 function save() {
   LOCAL_IDX = null;
   if (MODE === 'db') { clearTimeout(dbTimer); dbTimer = setTimeout(flushDb, 300); return; }
@@ -2929,11 +2937,7 @@ document.addEventListener('click', async (ev) => {
     case 'rm-from-list': { const l = S.lists.find(x => x.id === route().id); if (l) { l.ids = l.ids.filter(i => i !== el.dataset.id); save(); render(); } break; }
     case 'del-key': S.tmdbKey = ''; EX.loaded = false; save(); render(); toast('Clé TMDB retirée'); break;
     case 'backup': {
-      const {over, deleted} = computeOver();
-      const data = {app: 'Toons & Bulles', v: 2, date: today(), over, deleted, lists: S.lists, kids: S.kids, games: S.games || {}, images: IMAGES};
-      if (!IS_WEB) { data.posters = POSTERS; data.free = FREE; }
-      if (!IS_WEB && S.tmdbKey) data.tmdbKey = S.tmdbKey;
-      if (!IS_WEB && CLAUDE_KEY) data.claudeKey = CLAUDE_KEY;
+      const data = backupData();
       if (await download('toons-et-bulles-sauvegarde-' + today() + '.json', JSON.stringify(data, null, 1), 'application/json')) toast('Sauvegarde téléchargée');
       break;
     }
@@ -3066,4 +3070,6 @@ boot();
 <!-- Mention de propriété (11/12/2026) -->
 <style>.mention-propriete{position:fixed;left:0;right:0;bottom:0;text-align:center;font:600 11px/1.6 Inter,system-ui,sans-serif;letter-spacing:.02em;padding:2px 8px;background:rgba(24,20,16,.92);color:#efe6d6;border-top:1px solid rgba(255,255,255,.14);z-index:9000;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body{padding-bottom:22px}@media print{.mention-propriete{position:static;background:none;color:#000;border:0}}</style>
 <div class="mention-propriete" role="contentinfo">© DIDIER BELTRAN — Toute reproduction et modification du logiciel est interdite.</div>
+<script src="partage-didail.js"></script>
+<script>DidailPartage.installer({logiciel: 'Toons & Bulles', donnees: function () { return backupData(); }});</script>
 </body></html>

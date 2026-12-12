@@ -204,6 +204,56 @@ async function checkUpdate() {
 }
 
 /* ---------- Fenêtre principale ---------- */
+/* ---------- Didail (socle 3.3, version légère) : contacts communs, sauvegarde automatique, impression, PDF, envoi ---------- */
+function setupDidail() {
+  const fsp = require('node:fs/promises');
+  const os = require('node:os');
+  const MENTION = '© DIDIER BELTRAN — Toute reproduction et modification du logiciel est interdite.';
+  const racine = () => BANC ? path.join(os.tmpdir(), 'didail-banc-' + process.pid) : path.join(app.getPath('documents'), 'Didail');
+  const nomSur = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w.-]+/g, '_').slice(0, 80) || 'logiciel';
+  const LOG = nomSur(PKG.productName || PKG.name);
+  const sous = (p) => { const r = path.resolve(racine()); const x = path.resolve(String(p || '')); return x.startsWith(r + path.sep); };
+  const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  async function ecrire(p, data) { await fsp.mkdir(path.dirname(p), {recursive: true}); const t = p + '.tmp'; await fsp.writeFile(t, data); await fsp.rename(t, p); }
+  async function libre(p) { const e = path.extname(p), b = p.slice(0, p.length - e.length); for (let i = 1; i < 500; i++) { const c = i === 1 ? p : `${b} (${i})${e}`; try { await fsp.access(c); } catch (x) { return c; } } return b + Date.now() + e; }
+  ipcMain.handle('didail:contacts', async () => fsp.readFile(path.join(racine(), 'contacts.json'), 'utf8').catch(() => '[]'));
+  ipcMain.handle('didail:contactsEcrire', async (ev, t) => { JSON.parse(t); await ecrire(path.join(racine(), 'contacts.json'), String(t)); return true; });
+  ipcMain.handle('didail:sauvegardeAuto', async (ev, texte) => {
+    JSON.parse(texte);
+    const d = path.join(racine(), 'Sauvegardes', LOG);
+    await fsp.mkdir(d, {recursive: true});
+    const l = (await fsp.readdir(d)).filter((n) => /^auto-.*\.json$/.test(n)).sort().reverse();
+    if (l.length) { const st = await fsp.stat(path.join(d, l[0])); if (Date.now() - st.mtimeMs < 20 * 3600e3) return ''; }
+    const p = path.join(d, 'auto-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.json');
+    await ecrire(p, String(texte));
+    for (const n of l.slice(13)) await fsp.rm(path.join(d, n), {force: true});
+    return p;
+  });
+  const enTete = (o) => '<div style="font:8px Helvetica,Arial,sans-serif;width:100%;padding:0 12mm;display:flex;justify-content:space-between;color:#555"><span>' + esc(o.logiciel) + '</span><span>' + esc(o.titre) + '</span><span>' + new Date().toLocaleDateString('fr-FR') + '</span></div>';
+  const pied = '<div style="font:7.5px Helvetica,Arial,sans-serif;width:100%;padding:0 12mm;display:flex;justify-content:space-between;color:#555"><span></span><span style="font-weight:bold">' + esc(MENTION) + '</span><span>Page <span class="pageNumber"></span> / <span class="totalPages"></span></span></div>';
+  ipcMain.handle('didail:imprimer', async (ev, o) => new Promise((ok) => { try { ev.sender.print({silent: false, printBackground: true, header: String((o && o.titre) || ''), footer: ((o && o.logiciel) ? o.logiciel + ' — ' : '') + MENTION}, (r, raison) => ok({ok: !!r, raison: raison || ''})); } catch (e) { ok({ok: false, raison: e.message}); } }));
+  ipcMain.handle('didail:pdf', async (ev, o) => {
+    o = o || {};
+    const data = await ev.sender.printToPDF({printBackground: true, pageSize: 'A4', displayHeaderFooter: true, headerTemplate: enTete(o), footerTemplate: pied, margins: {top: 0.55, bottom: 0.55, left: 0.4, right: 0.4}});
+    const nom = String(o.titre || 'Document').replace(/[<>:"/\\|?*\x00-\x1f]+/g, ' ').trim().slice(0, 80) || 'Document';
+    const p = await libre(path.join(racine(), 'Envois', LOG, new Date().toISOString().slice(0, 10), nom + '.pdf'));
+    await ecrire(p, Buffer.from(data));
+    return p;
+  });
+  ipcMain.handle('didail:montrer', async (ev, p) => { if (sous(p)) shell.showItemInFolder(path.resolve(p)); return true; });
+  ipcMain.handle('didail:mailAvecPJ', async (ev, m) => {
+    const x = m || {}, front = 'didail-' + Date.now().toString(36), b64 = (t) => Buffer.from(String(t), 'utf8').toString('base64');
+    if (!sous(x.chemin)) return '';
+    const n = path.basename(x.chemin), d = await fsp.readFile(x.chemin);
+    const eml = 'X-Unsent: 1\r\nTo: ' + String(x.a || '').replace(/[\r\n]/g, '') + '\r\nSubject: =?UTF-8?B?' + b64(x.sujet || '') + '?=\r\nMIME-Version: 1.0\r\nContent-Type: multipart/mixed; boundary="' + front + '"\r\n\r\n' +
+      '--' + front + '\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n' + b64(x.corps || '').replace(/.{1,76}/g, '$&\r\n') +
+      '--' + front + '\r\nContent-Type: application/octet-stream; name="=?UTF-8?B?' + b64(n) + '?="\r\nContent-Transfer-Encoding: base64\r\nContent-Disposition: attachment; filename="=?UTF-8?B?' + b64(n) + '?="\r\n\r\n' + d.toString('base64').replace(/.{1,76}/g, '$&\r\n') + '--' + front + '--\r\n';
+    const p = await libre(path.join(path.dirname(x.chemin), 'Brouillon mail.eml'));
+    await ecrire(p, eml);
+    return shell.openPath(p);
+  });
+}
+
 function createWindow() {
   const args = [];
   if (CFG.api) args.push('--desk-api=' + CFG.api);
@@ -230,6 +280,7 @@ app.whenReady().then(() => {
   serveApp();
   setupPermissions();
   setupIpc();
+  setupDidail();
   createWindow();
   if (!BANC) setTimeout(checkUpdate, 8000);
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); else if (win) win.show(); });

@@ -1,5 +1,8 @@
 /* Toons & Bulles — historique des versions (affiché dans 🛡 › Versions). Le plus récent en premier. */
 window.QUALITE_JOURNAL = [
+  {version: '1.9.0', date: '2026-12-12', lignes: [
+    "Partager : 📤 en bas de la fenêtre (Ctrl+Maj+E) pour envoyer la fiche ou l’écran par WhatsApp ou par mail, avec le PDF joint (brouillon Outlook avec pièce jointe sous Windows) et un carnet de contacts commun à tous les logiciels ; 🖨 Imprimer (Ctrl+P) avec en-tête, date et mention © en pied de page. Sauvegarde automatique : une copie par jour dans Documents › Didail › Sauvegardes (14 gardées), restaurable avec « Restaurer une sauvegarde »."
+  ]},
   {version: '1.8.0', date: '2026-12-02', lignes: [
     'Contrôle qualité intégré (bouton 🛡 en bas à gauche, ou Ctrl+Maj+Q).',
     'Banc d’essai : chaque fiche du catalogue contrôlée (titre, année, âge conseillé, public, liens), 10 œuvres vérifiées une à une, 960 questions de quiz contrôlées, ouverture des anciennes sauvegardes sans perte.',

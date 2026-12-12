@@ -14,7 +14,7 @@
 
   Q.config({
     logiciel: 'Toons & Bulles',
-    version: '1.8.0',
+    version: '1.9.0',
     depot: 'didail84/toons-et-bulles',
     couleur: '#2C5DA8',
     sources: [
